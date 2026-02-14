@@ -1,0 +1,97 @@
+# ============================================================
+# Model Validation Configuration
+# ============================================================
+# Adjust all paths and parameters before running the tests.
+
+paths:
+  # Raw CFPB complaints CSV with at least columns: narrative, product
+  # (and optionally: date_received or date_sent_to_company)
+  raw_data: "data/complaints_processed.csv"
+
+  # Directory containing the original model source code
+  model_source_dir: "model_code/"
+
+  # Trained DistilBERT model (Keras .h5)
+  distilbert_model: "models/distilbert.h5"
+
+  # Pickle files produced by the original pipeline
+  train_x_pkl: "data/processed/train_x.pkl"
+  test_x_pkl: "data/processed/test_x.pkl"
+  train_y_pkl: "data/processed/train_y.pkl"
+  test_y_pkl: "data/processed/test_y.pkl"
+  label_map_pkl: "data/processed/label_map.pkl"
+
+  # Pre-trained embedding files (only needed for T-07)
+  word2vec_bin: "embeddings/GoogleNews-vectors-negative300.bin.gz"
+  glove_txt: "embeddings/glove.6B/glove.6B.100d.txt"
+  fasttext_vec: "embeddings/wiki-news-300d-1M.vec"
+
+  # Output directory for results
+  output_dir: "results/"
+
+model:
+  # Model name as used by HuggingFace / the source code
+  transformer_name: "distilbert-base-uncased"
+  max_len: 150
+  num_classes: 5
+  batch_size: 16
+
+data:
+  input_col: "narrative"
+  target_col: "product"
+  # The original processing.py parameters – recorded for audit
+  original_sample_rate: 0.075
+  original_test_size: 0.10
+  original_undersample_factor: 4
+  original_undersample_class: "credit_reporting"
+
+  # Fixed label map (canonical)
+  label_map:
+    credit_card: 0
+    credit_reporting: 1
+    debt_collection: 2
+    mortgages_and_loans: 3
+    retail_banking: 4
+
+  # Expected natural class proportions (from problem description)
+  natural_proportions:
+    credit_reporting: 0.56
+    debt_collection: 0.14
+    mortgages_and_loans: 0.11
+    credit_card: 0.11
+    retail_banking: 0.08
+
+  # Date column (if available) for temporal tests
+  date_col: "date_received"
+
+validation:
+  # Global test‐set fraction for the *proper* 3-way split
+  val_size: 0.10
+  test_size: 0.10
+  random_seed: 42
+  bootstrap_iterations: 2000
+  n_cv_folds: 5
+
+  # Thresholds (from methodology)
+  thresholds:
+    macro_f1_min: 0.80
+    per_class_f1_min: 0.70
+    confusion_off_diag_max: 0.15
+    confusion_alert: 0.10
+    length_drop_max_pp: 10
+    truncation_drop_max_pp: 5
+    weighted_f1_natural_min: 0.80
+    ece_max: 0.10
+    calibration_bin_dev_max: 0.15
+    ambiguous_zone_max_pct: 0.20
+    confident_accuracy_min: 0.90
+    flip_rate_typo_max: 0.05
+    flip_rate_synonym_max: 0.05
+    flip_rate_shuffle_max: 0.10
+    flip_rate_padding_max: 0.03
+    temporal_f1_gap_max_pp: 5
+    attribution_relevant_pct: 0.70
+    learning_curve_gap_pp: 2
+    hp_sensitivity_range_pp: 5
+    bootstrap_ci_width_max_pp: 5
+    significance_p: 0.05

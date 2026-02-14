@@ -1,0 +1,14 @@
+numpy>=1.23
+pandas>=1.5
+scikit-learn>=1.2
+scipy>=1.10
+matplotlib>=3.6
+seaborn>=0.12
+tensorflow>=2.12
+transformers>=4.28
+nltk>=3.8
+gensim>=4.3
+lime>=0.2
+shap>=0.42
+pyyaml>=6.0
+tqdm>=4.64
